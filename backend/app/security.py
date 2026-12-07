@@ -20,7 +20,11 @@ def _matches(candidate: Optional[str]) -> bool:
         return True  # auth disabled
     if not candidate:
         return False
-    return hmac.compare_digest(candidate, config.API_KEY)
+    try:
+        return hmac.compare_digest(candidate, config.API_KEY)
+    except TypeError:
+        # Unsupported string encodings must fail closed, not raise a server error.
+        return False
 
 
 async def require_api_key(x_api_key: Optional[str] = Header(default=None)) -> None:
